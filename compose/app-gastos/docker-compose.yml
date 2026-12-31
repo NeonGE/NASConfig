@@ -1,0 +1,29 @@
+# Servicio de la app de gastos para el NAS.
+# Primera vez:  docker compose build && docker compose up -d
+# Actualizar:   docker compose up -d --build
+services:
+  gastos:
+    build: .
+    image: gastos:local
+    container_name: gastos
+    restart: unless-stopped
+    env_file: .env              # token, clave de sesión y contraseña; nunca va a GitHub
+    environment:
+      - TZ=America/Mexico_City
+    # Usuario:grupo con el que corre. Debe poder escribir en la carpeta de
+    # datos de abajo. Revisa el tuyo en el NAS con:  id <tu_usuario>
+    user: "1000:100"
+    volumes:
+      # Cambia la parte izquierda por la carpeta real en tu NAS.
+      - ./data:/data            # aquí viven gastos.db (y después los recibos)
+    networks:
+      - nginx-proxy-manager_default   # la red donde vive Nginx Proxy Manager
+    # Puerto 8500 del NAS -> 8000 dentro del contenedor. NPM apunta a
+    # IP-DEL-NAS:8500. Por http directo el login no funciona mientras
+    # GASTOS_COOKIE_SEGURA=CHANGEME
+    ports:
+      - "8800:8000"
+
+networks:
+  nginx-proxy-manager_default:
+    external: true              # cambia "proxy" por el nombre real de tu red de NPM

@@ -24,6 +24,7 @@ services:
       FTLCONF_webserver_api_password: 'CHANGEME'  #Change this to your secure password
 #      FTLCONF_dns_upstreams: 'unbound#5335'    #Make sure this matches your container name. In my case unbound as it is below.
     # Volumes store your data between container upgrades
+      FTLCONF_misc_dnsmasq_lines: 'address=/home.sprince.com.mx/192.168.100.31'
     volumes:
       - /srv/mergerfs/mergpool/appdata/pihole/etc-pihole:/etc/pihole
       - /srv/mergerfs/mergpool/appdata/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
