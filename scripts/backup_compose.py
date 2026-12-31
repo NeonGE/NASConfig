@@ -57,6 +57,9 @@ URL_CRED_RE = re.compile(r"(://[^:/@\s]+):([^@\s]+)@")
 # Cadenas que parecen secretos: 24+ caracteres sin "/" ni espacios
 TOKENISH_RE = re.compile(r"[A-Za-z0-9_\-+.]{24,}")
 
+# Rutas de disco de OMV: el UUID identifica el disco, no es un secreto
+DISK_UUID_RE = re.compile(r"dev-disk-by-uuid-[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![A-Za-z0-9_+.-])")
+
 
 def redact_value(val: str) -> str:
     v = val.strip()
@@ -92,7 +95,7 @@ def entropy(s: str) -> float:
 def find_leaks(text: str):
     leaks = []
     for i, line in enumerate(text.splitlines(), 1):
-        for tok in TOKENISH_RE.findall(line):
+        for tok in TOKENISH_RE.findall(DISK_UUID_RE.sub("", line)):
             # Nombres de variable tipo FORGEJO__database__DB_TYPE no cuentan
             parts = [p for p in tok.split("_") if p]
             if len(parts) > 1 and all(p.isalnum() and len(p) <= 12
